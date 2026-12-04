@@ -93,9 +93,9 @@ describe("GitHub data skill", () => {
     expect(ranking.marketObservationDate).toBe("2026-09-19");
     expect(ranking.entries.map((item: { appId: string }) => item.appId)).toEqual(["app-b", "app-c"]);
     expect(ranking.snapshotUrl).toContain("/snapshots/google-play/US/apps/top-free/");
-    expect(ranking.metadataUrl).toBe("https://apporbit.ooxxz.com/api/catalog/google-play/US.json");
-    expect(ranking.websiteUrl).toBe("https://apporbit.ooxxz.com/?store=google-play&market=US&scope=apps&chart=top-free&date=2026-09-19");
-    expect(ranking.entries[0].websiteUrl).toBe("https://apporbit.ooxxz.com/app.html?store=google-play&market=US&scope=apps&chart=top-free&id=app-b");
+    expect(ranking.metadataUrl).toBe("https://apporbit.top/api/catalog/google-play/US.json");
+    expect(ranking.websiteUrl).toBe("https://apporbit.top/?store=google-play&market=US&scope=apps&chart=top-free&date=2026-09-19");
+    expect(ranking.entries[0].websiteUrl).toBe("https://apporbit.top/app.html?store=google-play&market=US&scope=apps&chart=top-free&id=app-b");
     expect(query(root, "rankings", ...args, "--allow-partial").status).toBe("partial");
 
     const movers = query(root, "movers", ...args);
@@ -103,15 +103,15 @@ describe("GitHub data skill", () => {
     expect(movers.entrants).toMatchObject([{ appId: "app-c", previousRank: null }]);
     expect(movers.current.websiteUrl).toContain("date=2026-09-19");
     expect(movers.previous.websiteUrl).toContain("date=2026-09-18");
-    expect(movers.trendingWebsiteUrl).toBe("https://apporbit.ooxxz.com/trending.html?store=google-play&market=US&scope=apps&chart=top-free");
+    expect(movers.trendingWebsiteUrl).toBe("https://apporbit.top/trending.html?store=google-play&market=US&scope=apps&chart=top-free");
     const app = query(root, "app", "--store", "google-play", "--market", "US", "--app-id", "app-a");
     expect(app.metadata.name).toBe("app-a");
-    expect(app.websiteUrl).toBe("https://apporbit.ooxxz.com/app.html?store=google-play&market=US&id=app-a");
+    expect(app.websiteUrl).toBe("https://apporbit.top/app.html?store=google-play&market=US&id=app-a");
     expect(query(root, "app", "--store", "google-play", "--market", "US", "--app-id", "app-a", "--scope", "games", "--chart", "top-grossing").websiteUrl)
-      .toBe("https://apporbit.ooxxz.com/app.html?store=google-play&market=US&scope=games&chart=top-grossing&id=app-a");
+      .toBe("https://apporbit.top/app.html?store=google-play&market=US&scope=games&chart=top-grossing&id=app-a");
     expect(query(root, "search", "--store", "google-play", "--market", "US", "--query", "app-c").matches[0].websiteUrl).toContain("id=app-c");
     expect(query(root, "coverage")).toMatchObject({
-      websiteUrl: "https://apporbit.ooxxz.com/data.html",
+      websiteUrl: "https://apporbit.top/data.html",
       publishedTargets: [{ latestOutcome: { status: "partial" } }]
     });
     await rm(path.join(catalogDir, "US.json"));
