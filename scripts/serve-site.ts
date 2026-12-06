@@ -31,6 +31,7 @@ const staticFiles: Record<string, { path: string; type: string }> = {
   "/data.html": { path: path.join(siteRoot, "data.html"), type: "text/html; charset=utf-8" },
   "/skill.html": { path: path.join(siteRoot, "skill.html"), type: "text/html; charset=utf-8" },
   "/about.html": { path: path.join(siteRoot, "about.html"), type: "text/html; charset=utf-8" },
+  "/llms.txt": { path: path.join(siteRoot, "llms.txt"), type: "text/plain; charset=utf-8" },
   "/styles.css": { path: path.join(siteRoot, "styles.css"), type: "text/css; charset=utf-8" },
   "/theme.css": { path: path.join(siteRoot, "theme.css"), type: "text/css; charset=utf-8" },
   "/orbit-mark.svg": { path: path.join(siteRoot, "orbit-mark.svg"), type: "image/svg+xml" },

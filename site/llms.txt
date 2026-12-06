@@ -1,0 +1,21 @@
+# AppOrbit
+
+> AppOrbit is an open dataset and website for exploring historical App Store and Google Play rankings by market, chart, and app or game category.
+
+Use the published run index to find snapshots in the GitHub `data` branch and cite the immutable snapshot for exact ranks. Use `marketObservationDate` to group observations by market-local day and `capturedAt` for the exact UTC capture time. Use `valid` snapshots for complete charts, label `partial` results as incomplete, and exclude `quarantined` outcomes from ranking analysis.
+
+## Data and documentation
+
+- [AppOrbit agent skill and query examples](https://raw.githubusercontent.com/ivershuo/apporbit/main/skills/apporbit/SKILL.md)
+- [Data format, quality statuses, and time fields](https://raw.githubusercontent.com/ivershuo/apporbit/main/docs/data-format.md)
+- [Published run index for finding historical snapshots (JSON)](https://raw.githubusercontent.com/ivershuo/apporbit/data/v1/views/agent-index-v1.json)
+- [Latest valid snapshot pointers (JSON)](https://raw.githubusercontent.com/ivershuo/apporbit/data/v1/manifests/latest.json)
+- [Database license and third-party content rights](https://raw.githubusercontent.com/ivershuo/apporbit/main/DATA-LICENSE)
+
+## Website
+
+- [Explore rankings by store, market, chart, and date](https://apporbit.top/)
+- [Browse ranking changes and trends](https://apporbit.top/trending.html)
+- [Check data coverage and collection health](https://apporbit.top/data.html)
+- [Install the AppOrbit skill](https://apporbit.top/skill.html)
+- [About AppOrbit](https://apporbit.top/about.html)
