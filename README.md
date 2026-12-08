@@ -1,114 +1,57 @@
 # AppOrbit
 
-AppOrbit collects App Store and Google Play ranking observations and presents them as versioned data and a lightweight local website.
+Explore historical App Store and Google Play rankings by market, chart, and date.
 
-## What is included
+[Explore rankings](https://apporbit.top/) · [Example snapshot (JSON)](https://raw.githubusercontent.com/ivershuo/apporbit/a434ca1017915b86ad6d2caf84132da021b486c9/v1/snapshots/apple/US/apps/top-free/2026/09/29/20260929T145151653Z.json)
 
-- Ranking snapshots by store, market, category, and chart
-- App metadata captured alongside ranking observations
-- UTC capture times and market-local observation dates
-- Run manifests, validation results, and generated JSON Schemas
-- A local website for exploring charts, app details, trends, and coverage
+[![Freecash rose from #66 to #5 on the U.S. App Store Top Free Apps chart between September 19 and 29, 2026.](./docs/us-app-store-rank-trend.png)][september-chart]
 
-Apple Apps rankings use Marketing Tools RSS v2. Apple Games rankings use the iTunes category RSS feed for Games (`6014`), since the v2 generator does not expose category charts; both use iTunes Lookup enrichment. Games history begins with the first successful collection, with no synthetic backfill. Google Play collection is isolated behind a replaceable adapter. Collection runs in two explicit stages: every ranking response is timestamped, validated, and persisted before metadata enrichment starts. Google Play detail requests share a 3 requests/second limiter and are deduplicated by market and App ID within each run. App icons are stored as source URLs; image binaries are not included in the dataset.
+[**AppOrbit Agent Skill**](#ai-agent-access) for ranking history, changes, and coverage.
 
-## Requirements
+[september-chart]: https://apporbit.top/?date=2026-09-29#ranking
 
-- Node.js 22.12 or newer
-- pnpm 10.21.0
+## Dataset
 
-## Setup and collection
+Scheduled collection publishes versioned ranking snapshots, app metadata, and run manifests. Snapshots are organized by store, market, category, and chart, with a UTC capture time and a market-local date. The run index records chart coverage and points to individual snapshots.
+
+[Browse the `data` branch](https://github.com/ivershuo/apporbit/tree/data/v1) · [JSON run index](https://raw.githubusercontent.com/ivershuo/apporbit/data/v1/views/agent-index-v1.json) · [Data format guide](./docs/data-format.md)
+
+## AI agent access
+
+Use the [AppOrbit skill](./skills/apporbit/SKILL.md) to look up historical rankings, compare rank changes, and check market coverage. The skill queries the public dataset and cites the source snapshots.
+
+[Install the skill for OpenClaw, Claude Code, Codex, or WorkBuddy](https://apporbit.top/skill.html#install).
+
+## Local development
+
+Requires Node.js 22.12 or newer and pnpm 10.21.0.
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm check
-pnpm collect:full
 ```
 
-Collected data is written to `.local-data/v1` by default. `collect:full` runs the complete matrix in `config/targets.json`. Use `pnpm collect:full:strict` when any failed target should produce a non-zero exit code.
+### Run the website locally
 
-The `collect` command also accepts filters such as `--store`, `--market`, `--scope`, `--chart`, `--limit`, `--output`, and `--publication-mode`.
-
-Scheduled collection accepts partial target failures. A run is considered usable when a
-target produces either a `valid` or `partial` snapshot, and the GitHub workflow fails only
-when fewer than 75% of selected targets are usable or the collector itself crashes. The
-threshold is configurable through the workflow's `minimum_usable_ratio` input. Every
-non-valid target remains visible in the run manifest and GitHub Step Summary. Use
-`--fail-on-any-error` (or `pnpm collect:full:strict`) when strict all-target success is
-required instead.
-
-## Automatic promotion to published data
-
-The probe history was promoted on 2026-09-28 in data commit `fefa501`. The
-`Migrate probes to publish` workflow also supports manual reruns for verification
-and recovery. No schedule pause, configuration edit, manual file move, or pointer
-update was needed.
-
-The migration and all collection workflows share the same concurrency group. In an
-isolated directory, the migration validates the complete `data` branch, promotes all
-probe snapshots, quarantine files, run manifests and metadata events, reconstructs
-the metadata deduplication state and valid-only latest pointers, and builds the site.
-Snapshot and metadata bytes, IDs, timestamps, errors, and quality statuses are retained.
-Promoted run manifests update only their target publication modes and snapshot paths.
-Conflicts, malformed records, missing references, source changes and build errors stop
-publication. Unknown probe files and symlinks also stop migration rather than being lost.
-
-Only after verification does one atomic Git push update `data` and create the backup
-branch `data-backup/probe-to-publish-v1` at the original commit. A concurrent write or
-backup conflict rejects the entire push. The migration report and source/output file
-checksums are stored at `v1/migrations/probe-to-publish-v1.json`.
-
-This marker is the publication switch: collectors automatically use `publish`,
-verified capability entries become `supported`, and website data links point at the
-published paths and data-branch capabilities. The checked-in probe configuration
-remains the baseline for new, unmigrated data directories. Explicit probe writes to
-the published directory are
-rejected before modifying it; use a separate directory for future experiments.
-Existing schedules, workflow names, quality gates, and page behavior otherwise remain
-unchanged. Successful migration triggers the existing Pages deployment workflow.
-
-Rerunning migration verifies the published history and builds the site without another
-data commit or backup. A Pages deployment failure does not undo or repeat the migration;
-the next collection completion or a migration rerun triggers deployment again. If
-rollback is required, restore the **entire** pre-migration tree from the backup in a
-new `data` commit; removing only the marker would mix publication modes. The workflow
-does not force-push or rewrite data history.
-
-## Local website
-
-After collecting data, start the read-only local server:
-
-```bash
-pnpm site:dev
-```
-
-Open <http://127.0.0.1:4180>.
-
-To use another data directory:
+Use a checkout of the published `data` branch to run the read-only site with existing data.
 
 ```bash
 APPORBIT_DATA_DIR=/absolute/path/to/v1 pnpm site:dev
 ```
 
-Set `PORT` to override the default port.
+Open <http://127.0.0.1:4180>. The default data directory is `.local-data/v1`. Set `PORT` to use a different port.
 
-## GitHub Pages
+### Collect fresh rankings
 
-The `Deploy GitHub Pages` workflow builds the static website from `main` and reads
-the versioned dataset from the orphan `data` branch. The generated artifact contains
-static equivalents of the local `/api/*` responses and only the ranking snapshots
-referenced by run manifests. Generated files are never committed to `main` or `data`.
-The browser loads a compact bootstrap index first, then fetches ranking metadata from
-store-and-market catalog shards. Full descriptions and other heavy fields are emitted
-as per-app detail files and loaded only when an app page is opened. Dataset-wide charts
-use a small precomputed statistics file instead of downloading the complete catalog.
+```bash
+pnpm collect:full
+```
 
-To enable the first deployment, open **Settings → Pages** and change **Source** to
-**GitHub Actions**, then run the workflow manually or push a website change to `main`.
-Later collection workflow completions automatically rebuild the site with the latest
-data. The generated links work both at `/apporbit/` and at a custom domain.
+This runs the configured collection matrix and writes to `.local-data/v1`. Use `pnpm collect:full:strict` to fail the run if any target fails. Pass `--store`, `--market`, `--scope`, or `--chart` to `pnpm collect` to narrow the selection.
 
-Build the same artifact locally with:
+### Build for GitHub Pages
+
+The [Pages workflow](./.github/workflows/pages.yml) deploys the static site from `main` using the published dataset on `data`. To build it locally, point the build at the dataset's `v1/` directory.
 
 ```bash
 APPORBIT_DATA_DIR=/absolute/path/to/data-branch/v1 pnpm site:build
@@ -116,24 +59,13 @@ APPORBIT_DATA_DIR=/absolute/path/to/data-branch/v1 pnpm site:build
 
 The output directory is `dist/pages`.
 
-## Data layout
-
-The repository uses `main` for source code and documentation. Dataset files can be published from the orphan `data` branch under `v1/`. See [docs/data-format.md](./docs/data-format.md) for paths, record fields, and time semantics.
-
-## AI Agent access
-
-The read-only [AppOrbit skill](./skills/apporbit/SKILL.md) queries the public GitHub `data` branch directly for chart rankings, changes, and coverage. When useful, it reads metadata and provides specific chart or app links from [the website](https://apporbit.top/). Its [design note](./docs/agent-skill-design.md) explains the sources and quality rules. The published run index is refreshed by the collection workflow; for a local published `v1` directory, run `APPORBIT_DATA_DIR=/absolute/path/to/v1 pnpm agent:index`.
-
-Install the skill with `openclaw skills install @ivershuo/apporbit` — see the [ClawHub listing](https://clawhub.ai/ivershuo/skills/apporbit). Claude Code, Codex, and other coding-agent users can keep using `npx skills add ivershuo/apporbit --skill apporbit`, following the installer to select a supported agent and installation scope when prompted; to install globally for Codex specifically, use `npx skills add ivershuo/apporbit --skill apporbit -g -a codex`. WorkBuddy users can install directly from the [WorkBuddy share page](https://www.workbuddy.cn/share/asset?shareCode=aOkUjT6lDdCXqNKVcohJlK&sig=mh9tPWWdgYwI-6iB).
-
 ## Repository map
 
-- `config/targets.json`: collection matrix and publication mode
-- `config/capabilities.json`: store and market capabilities
-- `src/adapters/`: store integrations
-- `schemas/`: generated data contracts
-- `site/`: local data website
-- `docs/data-format.md`: storage and consumer contract
+- [Collection matrix](./config/targets.json)
+- [Store and market capabilities](./config/capabilities.json)
+- [Store integrations](./src/adapters/)
+- [JSON Schemas](./schemas/)
+- [Website source](./site/)
 
 ## Licensing and data rights
 
