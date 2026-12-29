@@ -1,7 +1,86 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T02:30:24.785Z",
+  "generatedAt": "2026-12-29T02:57:50.831Z",
   "runs": [
+    {
+      "runId": "20261229T025748408Z",
+      "startedAt": "2026-12-29T02:57:48.408Z",
+      "finishedAt": "2026-12-29T02:57:50.831Z",
+      "targets": [
+        {
+          "targetKey": "apple:CN:apps:top-free:all-apps",
+          "target": {
+            "store": "apple",
+            "market": "CN",
+            "marketTimeZone": "Asia/Shanghai",
+            "language": "en",
+            "scope": "apps",
+            "chart": "top-free",
+            "normalizedCategory": "all-apps",
+            "storeCategory": null,
+            "expectedCount": 100,
+            "publicationMode": "publish"
+          },
+          "status": "valid",
+          "finishedAt": "2026-12-29T02:57:50.675Z",
+          "snapshotPath": "snapshots/apple/CN/apps/top-free/2026/12/29/20261229T025749319Z.json"
+        },
+        {
+          "targetKey": "apple:CN:apps:top-paid:all-apps",
+          "target": {
+            "store": "apple",
+            "market": "CN",
+            "marketTimeZone": "Asia/Shanghai",
+            "language": "en",
+            "scope": "apps",
+            "chart": "top-paid",
+            "normalizedCategory": "all-apps",
+            "storeCategory": null,
+            "expectedCount": 100,
+            "publicationMode": "publish"
+          },
+          "status": "valid",
+          "finishedAt": "2026-12-29T02:57:50.606Z",
+          "snapshotPath": "snapshots/apple/CN/apps/top-paid/2026/12/29/20261229T025749300Z.json"
+        },
+        {
+          "targetKey": "apple:CN:games:top-free:all-games",
+          "target": {
+            "store": "apple",
+            "market": "CN",
+            "marketTimeZone": "Asia/Shanghai",
+            "language": "en",
+            "scope": "games",
+            "chart": "top-free",
+            "normalizedCategory": "all-games",
+            "storeCategory": "6014",
+            "expectedCount": 100,
+            "publicationMode": "publish"
+          },
+          "status": "partial",
+          "finishedAt": "2026-12-29T02:57:50.831Z",
+          "snapshotPath": "snapshots/apple/CN/games/top-free/2026/12/29/20261229T025749413Z.json"
+        },
+        {
+          "targetKey": "apple:CN:games:top-paid:all-games",
+          "target": {
+            "store": "apple",
+            "market": "CN",
+            "marketTimeZone": "Asia/Shanghai",
+            "language": "en",
+            "scope": "games",
+            "chart": "top-paid",
+            "normalizedCategory": "all-games",
+            "storeCategory": "6014",
+            "expectedCount": 100,
+            "publicationMode": "publish"
+          },
+          "status": "valid",
+          "finishedAt": "2026-12-29T02:57:50.813Z",
+          "snapshotPath": "snapshots/apple/CN/games/top-paid/2026/12/29/20261229T025749471Z.json"
+        }
+      ]
+    },
     {
       "runId": "20261229T022518399Z",
       "startedAt": "2026-12-29T02:25:18.399Z",
